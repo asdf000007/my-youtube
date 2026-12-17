@@ -77,10 +77,10 @@
       border-bottom: 1px solid rgba(0,0,0,0.2);
     }
 
-    /* 標題列右側切換按鈕 */
-    .title-toggle-btn {
+    /* 標題列按鈕（右：切換、左：換網址） */
+    .title-toggle-btn,
+    .title-edit-btn {
       position: absolute;
-      right: 8px;
       padding: 2px 6px;
       font-size: 11px;
       line-height: 1.4;
@@ -90,6 +90,8 @@
       border-radius: 3px;
       cursor: pointer;
     }
+    .title-toggle-btn { right: 8px; }
+    .title-edit-btn   { left: 8px; }
 
     .video-wrapper {
       position: relative;
@@ -118,8 +120,40 @@
       background: #000;
     }
 
+    /* 換網址的輸入列（蓋在影片上方） */
+    .id-editor {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 10;
+      display: flex;
+      gap: 6px;
+      padding: 8px;
+      background: rgba(0,0,0,0.85);
+    }
+    .id-editor input {
+      flex: 1;
+      min-width: 0;
+      padding: 6px 8px;
+      font-size: 14px;
+      border: 1px solid #666;
+      border-radius: 4px;
+      background: #222;
+      color: #fff;
+    }
+    .id-editor button {
+      padding: 6px 12px;
+      font-size: 14px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .id-editor .ok     { background: #4da6ff; color: #fff; }
+    .id-editor .cancel { background: #444;    color: #fff; }
+
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     /* 合併 3、4 格 */
@@ -141,10 +175,14 @@
 
   <!-- 第 1 格 -->
   <div class="video-block color-red">
-    <div class="video-title">中華、時代路口</div>
+    <div class="video-title">
+      <button class="title-edit-btn" onclick="openEditor('yt1')">換網址</button>
+      中華、時代路口
+    </div>
     <div class="video-wrapper">
       <iframe
-        src="https://www.youtube.com/embed/a_ND0000s"
+        id="yt1"
+        data-default-id="a_ND0000s"
         allow="autoplay; encrypted-media; picture-in-picture"
         allowfullscreen>
       </iframe>
@@ -154,6 +192,7 @@
   <!-- 第 2 格（可切換） -->
   <div class="video-block color-blue">
     <div class="video-title">
+      <button class="title-edit-btn" onclick="openEditor('yt2')">換網址</button>
       中山、凱旋路口
       <button class="title-toggle-btn" onclick="toggleView()">切換</button>
     </div>
@@ -161,7 +200,7 @@
     <div class="video-wrapper">
       <iframe
         id="yt2"
-        src="https://www.youtube.com/embed/d2VztIAnLaY"
+        data-default-id="d2VztIAnLaY"
         allow="autoplay; encrypted-media; picture-in-picture"
         allowfullscreen>
       </iframe>
@@ -184,6 +223,69 @@
 </div>
 
 <script>
+  /* ===== 直播網址：可在網頁上更換，並記在瀏覽器裡 ===== */
+
+  // 從使用者貼上的內容抓出 YouTube 影片 ID
+  // 支援：純 ID、watch?v=…、youtu.be/…、/live/…、/embed/…、/shorts/…、Studio 的 /video/…
+  function parseYouTubeId(text) {
+    text = text.trim();
+    const m = text.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/|\/video\/)([A-Za-z0-9_-]{11})/);
+    if (m) return m[1];
+    if (/^[A-Za-z0-9_-]{11}$/.test(text)) return text;
+    return null;
+  }
+
+  function getSavedId(iframeId) {
+    const iframe = document.getElementById(iframeId);
+    return localStorage.getItem('yt-id-' + iframeId) || iframe.dataset.defaultId;
+  }
+
+  function setVideo(iframeId, videoId) {
+    document.getElementById(iframeId).src = 'https://www.youtube.com/embed/' + videoId;
+  }
+
+  function openEditor(iframeId) {
+    const wrapper = document.getElementById(iframeId).parentElement;
+    if (wrapper.querySelector('.id-editor')) return; // 已經開著
+
+    const box = document.createElement('div');
+    box.className = 'id-editor';
+    box.innerHTML =
+      '<input type="text" placeholder="貼上直播網址或影片 ID">' +
+      '<button class="ok">確定</button>' +
+      '<button class="cancel">取消</button>';
+    wrapper.appendChild(box);
+
+    const input = box.querySelector('input');
+    input.value = getSavedId(iframeId);
+    input.select();
+
+    const close = () => box.remove();
+    const confirm = () => {
+      const id = parseYouTubeId(input.value);
+      if (!id) {
+        alert('看不懂這個網址，請貼上 YouTube 直播網址，或 11 碼的影片 ID。');
+        input.focus();
+        return;
+      }
+      localStorage.setItem('yt-id-' + iframeId, id);
+      setVideo(iframeId, id);
+      close();
+    };
+
+    box.querySelector('.ok').onclick = confirm;
+    box.querySelector('.cancel').onclick = close;
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Enter') confirm();
+      if (e.key === 'Escape') close();
+    });
+  }
+
+  // 開啟網頁時，載入上次存的網址
+  ['yt1', 'yt2'].forEach(id => setVideo(id, getSavedId(id)));
+
+
+  /* ===== 第 2 格：影片／圖片切換 ===== */
   let showingVideo = true;
 
   function toggleView() {
@@ -205,29 +307,3 @@
 
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
