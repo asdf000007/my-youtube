@@ -7,15 +7,25 @@
 
   <style>
     :root {
-      --bg: #0a0c10;
-      --panel: #13161c;
-      --line: #252a33;
-      --text: #e8eaed;
-      --muted: #8b93a1;
-      --red: #ff5a5f;
-      --blue: #4da6ff;
-      --green: #4cd07d;
-      --gold: #f5c451;
+      /* 底色：深夜藍 */
+      --bg: #0a1022;
+      --panel: #111a30;
+      --map-bg: #0f182e;
+      --line: #25314f;
+      --text: #e8ecf5;
+      --muted: #8791aa;
+      --on-accent: #0a0f1d;      /* 亮色底上的深色字 */
+
+      /* 有意義的顏色只有這四個 */
+      --gold: #f7c65b;           /* 跨年主題：標題、倒數 */
+      --cam1: #b18cff;           /* 1 號：中華、時代路口 */
+      --cam2: #38d3f5;           /* 2 號：中山、凱旋路口 */
+      --live: #ff3b4f;           /* 只給 LIVE 用 */
+
+      /* 地圖背景資訊（刻意調淡） */
+      --lrt: #4fa784;
+      --mrt: #d9825b;
+      --neutral: #5b6785;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,94 +33,44 @@
     html, body { height: 100%; }
 
     body {
-      background: radial-gradient(ellipse at top, #151a24 0%, var(--bg) 60%);
+      /* 夜空：上方深藍光、左下紫、右下青（呼應 1、2 號路口的顏色） */
+      background:
+        radial-gradient(ellipse 60% 50% at 15% -10%, rgba(247,198,91,0.10) 0%, transparent 70%),
+        radial-gradient(ellipse 70% 55% at 50% -15%, #1b2858 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 0% 100%, rgba(177,140,255,0.14) 0%, transparent 70%),
+        radial-gradient(ellipse 50% 50% at 100% 100%, rgba(56,211,245,0.12) 0%, transparent 70%),
+        var(--bg);
       color: var(--text);
-      display: flex;
-      flex-direction: column;
       font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
       overflow: hidden;
     }
 
-    /* ===== 頂部標題列 ===== */
-    .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 10px 18px;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-    }
-    .brand h1 {
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 2px;
-    }
-    .brand h1 span { color: var(--gold); }
-    .brand small {
-      font-size: 13px;
-      color: var(--muted);
-      letter-spacing: 1px;
-    }
-
-    .status {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      font-variant-numeric: tabular-nums;
-    }
-    .countdown {
-      text-align: right;
-      line-height: 1.2;
-    }
-    .countdown .label {
-      font-size: 11px;
-      color: var(--muted);
-      letter-spacing: 1px;
-    }
-    .countdown .value {
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--gold);
-    }
-    .clock {
-      text-align: right;
-      line-height: 1.2;
-      padding-left: 22px;
-      border-left: 1px solid var(--line);
-    }
-    .clock .date { font-size: 11px; color: var(--muted); }
-    .clock .time { font-size: 20px; font-weight: 700; }
-
-    /* ===== 版面 ===== */
+    /* ===== 版面 =====
+       下排（直播）高度 = 剛好放下 16:9 影片（標題列 42px + 邊框 2px），最多佔 62%；
+       上排（資訊列：標題、倒數、時間、地圖）拿剩下的空間。 */
     .grid {
-      flex: 1;
-      min-height: 0;
+      height: 100vh;
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: 1fr 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows:
+        minmax(0, 1fr)
+        minmax(0, min(calc((50vw - 20px) * 9 / 16 + 44px), 62%));
       gap: 12px;
       padding: 12px;
     }
-    .span-2 { grid-column: span 2; }
 
-    /* ===== 影像面板 ===== */
+    /* ===== 面板 ===== */
     .tile {
-      --accent: var(--blue);
+      --accent: var(--neutral);
       position: relative;
       display: flex;
       flex-direction: column;
       min-height: 0;
-      background: var(--panel);
+      background: color-mix(in srgb, var(--panel) 80%, transparent);
       border: 1px solid var(--line);
       border-radius: 10px;
       overflow: hidden;
-      box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45);
     }
     .tile::before {             /* 頂端色條 */
       content: "";
@@ -120,16 +80,170 @@
       background: var(--accent);
       z-index: 2;
     }
-    .tile.red   { --accent: var(--red); }
-    .tile.blue  { --accent: var(--blue); }
-    .tile.green { --accent: var(--green); }
+    .tile.cam1 { --accent: var(--cam1); }
+    .tile.cam2 { --accent: var(--cam2); }
 
-    .tile-head {
+    /* ===== 上排：資訊列 ===== */
+    .band {
+      --accent: var(--gold);
+      grid-column: span 2;
+      flex-direction: row;
+    }
+
+    .info {
+      flex: none;
+      width: clamp(290px, 21vw, 420px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      padding: clamp(14px, 2.2vh, 24px) 24px;
+      border-right: 1px solid var(--line);
+      background:
+        radial-gradient(ellipse 90% 60% at 0% 0%, rgba(247,198,91,0.16), transparent 70%),
+        radial-gradient(ellipse 120% 60% at 50% 110%, rgba(177,140,255,0.12), transparent 70%),
+        linear-gradient(165deg, #17183a 0%, var(--panel) 65%);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .brand h1 {
+      font-size: clamp(24px, 3.1vh, 34px);
+      font-weight: 800;
+      letter-spacing: 3px;
+      line-height: 1.2;
+    }
+    .brand h1 span { color: var(--gold); }
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+
+    .countdown .label {
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 2px;
+    }
+    .countdown .value {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-top: 4px;
+      color: var(--gold);
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: 0 0 22px rgba(247,198,91,0.35);
+      white-space: nowrap;
+    }
+    .countdown .days { font-size: clamp(18px, 2.4vh, 26px); }
+    .countdown .time { font-size: clamp(30px, 4.8vh, 56px); letter-spacing: 1px; }
+
+    .clock {
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      line-height: 1.25;
+    }
+    .clock .date { font-size: 12px; color: var(--muted); letter-spacing: 1px; }
+    .clock .time { font-size: clamp(20px, 2.8vh, 30px); font-weight: 700; }
+
+    .map-area {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      background: color-mix(in srgb, var(--map-bg) 82%, transparent);
+    }
+    .map-head {
+      flex: none;
+      height: 38px;
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 9px 12px 8px;
+      padding: 3px 16px 0;
+    }
+    .map-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: var(--muted);
+    }
+    .map-title::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .legend {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i {
+      display: inline-block;
+      width: 18px; height: 4px;
+      border-radius: 2px;
+    }
+    .legend .lrt { background: var(--lrt); }
+    .legend .mrt { background: repeating-linear-gradient(90deg, var(--mrt) 0 6px, transparent 6px 9px); }
+    .legend svg  { width: 16px; height: 16px; }
+
+    .map-box {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+    }
+    .map-box svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map .grid-line   { stroke: #152038; }
+    .map .water       { fill: #112b4d; }
+    .map .road-minor  { stroke: #1d2945; }
+    .map .road        { stroke: #2a3860; }
+    .map .road-label  { fill: #6b7a9e; }
+    .map .lrt-line    { stroke: var(--lrt); }
+    .map .mrt-line    { stroke: var(--mrt); }
+    .map .station circle { fill: var(--map-bg); stroke-width: 3; }
+    .map .station.lrt circle { stroke: var(--lrt); }
+    .map .station.lrt text   { fill: var(--lrt); }
+    .map .station.mrt circle { stroke: var(--mrt); }
+    .map .station.mrt text   { fill: var(--mrt); }
+
+    .map .z1 stop     { stop-color: var(--cam1); }
+    .map .z2          { stroke: var(--cam2); }
+
+    .map .marker.m1   { --c: var(--cam1); }
+    .map .marker.m2   { --c: var(--cam2); }
+    .map .marker .ring     { stroke: var(--c); }
+    .map .marker .dot      { fill: var(--c); }
+    .map .marker .dot-text { fill: var(--on-accent); }
+    .map .marker .pill     { fill: var(--panel); stroke: var(--c); }
+    .map .marker .pill-text{ fill: var(--text); }
+
+    /* ===== 下排：直播 ===== */
+    .tile-head {
+      flex: none;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 12px 0;
       border-bottom: 1px solid var(--line);
+      background: linear-gradient(90deg,
+        color-mix(in srgb, var(--accent) 14%, transparent) 0%,
+        transparent 45%);
     }
     .tile-name {
       display: flex;
@@ -139,12 +253,19 @@
       font-weight: 700;
       letter-spacing: 1px;
     }
-    .tile-name::before {
-      content: "";
-      width: 10px; height: 10px;
-      border-radius: 50%;
+
+    /* 路口編號（對應地圖上的 1、2） */
+    .num {
+      display: inline-grid;
+      place-items: center;
+      width: 24px; height: 24px;
+      border-radius: 6px;
       background: var(--accent);
-      box-shadow: 0 0 8px var(--accent);
+      color: var(--on-accent);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0;
+      box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 45%, transparent);
     }
 
     .live {
@@ -156,15 +277,15 @@
       font-weight: 700;
       letter-spacing: 1px;
       color: #fff;
-      background: rgba(255,59,59,0.18);
-      border: 1px solid rgba(255,59,59,0.6);
+      background: color-mix(in srgb, var(--live) 22%, transparent);
+      border: 1px solid color-mix(in srgb, var(--live) 70%, transparent);
       border-radius: 4px;
     }
     .live::before {
       content: "";
       width: 6px; height: 6px;
       border-radius: 50%;
-      background: #ff3b3b;
+      background: var(--live);
       animation: pulse 1.4s ease-in-out infinite;
     }
     @keyframes pulse {
@@ -186,14 +307,14 @@
       font-size: 12px;
       font-family: inherit;
       color: var(--text);
-      background: rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.05);
       border: 1px solid var(--line);
       border-radius: 6px;
       cursor: pointer;
       transition: background 0.15s, border-color 0.15s;
     }
     .btn:hover {
-      background: rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.10);
       border-color: var(--accent);
     }
 
@@ -216,9 +337,6 @@
       background: #000;
     }
 
-    /* 下方合併格：無標題列 */
-    .tile.bare::before { display: none; }
-
     /* 全螢幕時 */
     .tile:fullscreen { border-radius: 0; border: none; }
 
@@ -230,7 +348,7 @@
       display: flex;
       gap: 8px;
       padding: 10px;
-      background: rgba(10,12,16,0.92);
+      background: rgba(7,11,23,0.92);
       border-bottom: 1px solid var(--line);
       backdrop-filter: blur(4px);
     }
@@ -241,7 +359,7 @@
       font-size: 14px;
       font-family: inherit;
       color: var(--text);
-      background: #1b1f27;
+      background: #141c30;
       border: 1px solid var(--line);
       border-radius: 6px;
       outline: none;
@@ -250,7 +368,7 @@
     .id-editor .ok {
       background: var(--accent);
       border-color: var(--accent);
-      color: #fff;
+      color: var(--on-accent);
       font-weight: 700;
     }
 
@@ -260,29 +378,161 @@
 
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <h1>夢時代<span>跨年</span></h1>
-    <small>即時影像監看</small>
-  </div>
-  <div class="status">
-    <div class="countdown">
-      <div class="label" id="cdLabel">距離 2027 跨年</div>
-      <div class="value" id="cdValue">--</div>
-    </div>
-    <div class="clock">
-      <div class="date" id="date">--</div>
-      <div class="time" id="time">--:--:--</div>
-    </div>
-  </div>
-</header>
-
 <main class="grid">
 
-  <!-- 第 1 格 -->
-  <section class="tile red">
+  <!-- 上排：標題、倒數、時間 + 無人機位置圖 -->
+  <section class="tile band">
+
+    <div class="info">
+      <div class="brand">
+        <h1>夢時代<span>跨年</span></h1>
+        <small>即時影像監看</small>
+      </div>
+
+      <div class="countdown">
+        <div class="label" id="cdLabel">距離 2027 跨年</div>
+        <div class="value">
+          <span class="days" id="cdDays"></span>
+          <span class="time" id="cdTime">--:--:--</span>
+        </div>
+      </div>
+
+      <div class="clock">
+        <div class="date" id="date">--</div>
+        <div class="time" id="time">--:--:--</div>
+      </div>
+    </div>
+
+    <div class="map-area">
+      <div class="map-head">
+        <div class="map-title">無人機位置</div>
+        <div class="legend">
+          <span><svg viewBox="-20 -20 40 40"><use href="#drone-shape"/></svg>無人機</span>
+          <span><i class="lrt"></i>輕軌</span>
+          <span><i class="mrt"></i>捷運紅線</span>
+        </div>
+      </div>
+
+      <div class="map-box">
+        <svg class="map" viewBox="210 0 1670 410" preserveAspectRatio="xMidYMid meet" font-family="inherit">
+          <defs>
+            <pattern id="map-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path class="grid-line" d="M40 0H0V40" fill="none" stroke-width="1"/>
+            </pattern>
+            <radialGradient id="zone1" class="z1">
+              <stop offset="0" stop-opacity=".4"/>
+              <stop offset="1" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+              <feGaussianBlur stdDeviation="20"/>
+            </filter>
+            <!-- 無人機圖示 -->
+            <g id="drone-shape" fill="none" stroke="#e8ecf5" stroke-linecap="round">
+              <path d="M-11 -11L11 11M-11 11L11 -11" stroke-width="3"/>
+              <circle cx="-12" cy="-12" r="6" stroke-width="2"/>
+              <circle cx="12"  cy="-12" r="6" stroke-width="2"/>
+              <circle cx="-12" cy="12"  r="6" stroke-width="2"/>
+              <circle cx="12"  cy="12"  r="6" stroke-width="2"/>
+              <rect x="-5" y="-5" width="10" height="10" rx="2" fill="#e8ecf5" stroke="none"/>
+            </g>
+          </defs>
+
+          <!-- 底圖格線 -->
+          <rect width="1880" height="410" fill="url(#map-grid)"/>
+
+          <!-- 水域 -->
+          <rect class="water" x="226" y="0" width="100" height="302" rx="4"/>
+
+          <!-- 次要道路 -->
+          <g class="road-minor" stroke-width="8" stroke-linecap="round" fill="none">
+            <path d="M610 255H1160"/>
+            <path d="M968 175V372"/>
+            <path d="M1060 175L1120 330"/>
+            <path d="M1560 410L1878 250"/>
+            <path d="M1700 0Q1790 30 1878 90"/>
+          </g>
+
+          <!-- 主要道路 -->
+          <g class="road" stroke-linecap="round" fill="none">
+            <path d="M278 372H1878" stroke-width="18"/>     <!-- 凱旋路 -->
+            <path d="M375 175H1160" stroke-width="20"/>     <!-- 時代大道 -->
+            <path d="M590 0V372"    stroke-width="16"/>     <!-- 中華路 -->
+            <path d="M828 0V175"    stroke-width="14"/>
+            <path d="M1080 0L1290 410" stroke-width="22"/>  <!-- 中山路 -->
+            <path d="M1200 345L1878 62" stroke-width="14"/>
+          </g>
+
+          <!-- 重點區域 -->
+          <ellipse cx="805" cy="175" rx="210" ry="76" fill="url(#zone1)"/>
+          <line class="z2" x1="1080" y1="0" x2="1290" y2="410" stroke-opacity=".28" stroke-width="110" filter="url(#soft)"/>
+
+          <!-- 捷運紅線 -->
+          <line class="mrt-line" x1="1080" y1="0" x2="1290" y2="410" stroke-width="4" stroke-dasharray="14 8" opacity=".75"/>
+          <g class="station mrt" transform="translate(1227 288)" font-size="11" font-weight="700" text-anchor="middle">
+            <circle r="14"/><text y="4">R6</text>
+          </g>
+
+          <!-- 輕軌 -->
+          <path class="lrt-line" d="M568 0V290Q568 342 620 342H1200L1878 66" fill="none" stroke-width="5" stroke-linejoin="round" opacity=".85"/>
+          <g font-size="11" font-weight="700" text-anchor="middle">
+            <g class="station lrt" transform="translate(568 208)"><circle r="15"/><text y="4">C5</text></g>
+            <g class="station lrt" transform="translate(858 342)"><circle r="15"/><text y="4">C4</text></g>
+            <g class="station lrt" transform="translate(1180 342)"><circle r="15"/><text y="4">C3</text></g>
+            <g class="station lrt" transform="translate(1521 211)"><circle r="15"/><text y="4">C2</text></g>
+          </g>
+
+          <!-- 路名 -->
+          <g class="road-label" font-size="17" letter-spacing="10">
+            <text x="905" y="182" text-anchor="middle">時代大道</text>
+            <text x="1010" y="404" text-anchor="middle">凱旋路</text>
+            <text x="614" y="30" writing-mode="tb">中華路</text>
+            <text transform="translate(1056 52) rotate(62.9)">中山路</text>
+          </g>
+
+          <!-- 無人機 1 -->
+          <g class="marker m1" transform="translate(694 126)">
+            <circle class="ring" r="21" fill="none" stroke-width="2">
+              <animate attributeName="r" values="21;44" dur="2s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".9;0" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <circle class="dot" r="21"/>
+            <text class="dot-text" y="8" text-anchor="middle" font-size="22" font-weight="800">1</text>
+            <g transform="translate(0 -54)">
+              <use href="#drone-shape"/>
+              <animateTransform attributeName="transform" type="translate" values="0 -54;0 -59;0 -54" dur="2.4s" repeatCount="indefinite"/>
+            </g>
+            <g transform="translate(32 -16)">
+              <rect class="pill" width="146" height="32" rx="7" stroke-width="1.5"/>
+              <text class="pill-text" x="73" y="22" text-anchor="middle" font-size="16">中華、時代路口</text>
+            </g>
+          </g>
+
+          <!-- 無人機 2 -->
+          <g class="marker m2" transform="translate(1270 230)">
+            <circle class="ring" r="21" fill="none" stroke-width="2">
+              <animate attributeName="r" values="21;44" dur="2s" begin="1s" repeatCount="indefinite"/>
+              <animate attributeName="opacity" values=".9;0" dur="2s" begin="1s" repeatCount="indefinite"/>
+            </circle>
+            <circle class="dot" r="21"/>
+            <text class="dot-text" y="8" text-anchor="middle" font-size="22" font-weight="800">2</text>
+            <g transform="translate(0 -54)">
+              <use href="#drone-shape"/>
+              <animateTransform attributeName="transform" type="translate" values="0 -54;0 -59;0 -54" dur="2.4s" begin="1.2s" repeatCount="indefinite"/>
+            </g>
+            <g transform="translate(32 -16)">
+              <rect class="pill" width="146" height="32" rx="7" stroke-width="1.5"/>
+              <text class="pill-text" x="73" y="22" text-anchor="middle" font-size="16">中山、凱旋路口</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- 下排左：1 號 -->
+  <section class="tile cam1">
     <div class="tile-head">
-      <div class="tile-name">中華、時代路口</div>
+      <div class="tile-name"><span class="num">1</span>中華、時代路口</div>
       <span class="live" id="live1">LIVE</span>
       <div class="tools">
         <button class="btn" onclick="openEditor('yt1')">換網址</button>
@@ -299,10 +549,10 @@
     </div>
   </section>
 
-  <!-- 第 2 格（可切換） -->
-  <section class="tile blue">
+  <!-- 下排右：2 號（可切換） -->
+  <section class="tile cam2">
     <div class="tile-head">
-      <div class="tile-name">中山、凱旋路口</div>
+      <div class="tile-name"><span class="num">2</span>中山、凱旋路口</div>
       <span class="live" id="live2">LIVE</span>
       <div class="tools">
         <button class="btn" onclick="openEditor('yt2')">換網址</button>
@@ -321,13 +571,6 @@
     </div>
   </section>
 
-  <!-- 下方合併格 -->
-  <section class="tile bare span-2">
-    <div class="screen">
-      <img src="drone.png" alt="Drone View">
-    </div>
-  </section>
-
 </main>
 
 <script>
@@ -343,17 +586,20 @@
     document.getElementById('time').textContent =
       `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
 
+    const daysEl = document.getElementById('cdDays');
+    const timeEl = document.getElementById('cdTime');
     let s = Math.floor((TARGET - now) / 1000);
-    const cd = document.getElementById('cdValue');
     if (s <= 0) {
       document.getElementById('cdLabel').textContent = 'HAPPY NEW YEAR';
-      cd.textContent = '2027 新年快樂';
+      daysEl.textContent = '';
+      timeEl.textContent = '2027 新年快樂';
       return;
     }
     const d = Math.floor(s / 86400); s %= 86400;
     const h = Math.floor(s / 3600);  s %= 3600;
     const m = Math.floor(s / 60);    s %= 60;
-    cd.textContent = (d > 0 ? `${d} 天 ` : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+    daysEl.textContent = d > 0 ? `${d} 天` : '';
+    timeEl.textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
   }
   tick();
   setInterval(tick, 1000);
@@ -425,7 +671,7 @@
     if (document.fullscreenElement) document.exitFullscreen();
     else tile.requestFullscreen();
   }
-  // 雙擊標題列也能放大 / 縮回
+  // 雙擊直播的標題列也能放大 / 縮回
   document.querySelectorAll('.tile-head').forEach(h =>
     h.addEventListener('dblclick', e => {
       if (e.target.closest('.btn')) return;
