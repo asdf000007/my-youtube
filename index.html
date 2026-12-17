@@ -822,6 +822,7 @@
     const live = document.getElementById('live2');
 
     if (showingVideo) {
+      img.src = 'no.png?t=' + Date.now(); // 每次都抓最新的圖，不用快取裡的舊圖
       iframe.classList.add('hidden');
       img.classList.remove('hidden');
       live.classList.add('hidden');
