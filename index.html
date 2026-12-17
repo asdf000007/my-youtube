@@ -2,230 +2,365 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>夢時代跨年</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    :root {
+      --bg: #0a0c10;
+      --panel: #13161c;
+      --line: #252a33;
+      --text: #e8eaed;
+      --muted: #8b93a1;
+      --red: #ff5a5f;
+      --blue: #4da6ff;
+      --green: #4cd07d;
+      --gold: #f5c451;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body { height: 100%; }
 
     body {
-      background: #111;
-      color: #fff;
-      height: 100vh;
+      background: radial-gradient(ellipse at top, #151a24 0%, var(--bg) 60%);
+      color: var(--text);
       display: flex;
       flex-direction: column;
-      font-family: Arial, sans-serif;
-    }
-
-    .grid {
-      flex: 1;
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      grid-template-rows: 1fr 1fr;
-      gap: 8px;
-      padding: 8px;
-    }
-
-    /* 每個區塊通用樣式 */
-    .video-block {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
-      border: 4px solid;
-      border-radius: 6px;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
       overflow: hidden;
     }
 
-    /* 顏色樣式 */
-    .color-red {
-      border-color: #ff4d4d;
-    }
-    .color-red .video-title {
-      background: #ff4d4d;
-      color: #fff;
-    }
-
-    .color-blue {
-      border-color: #4da6ff;
-    }
-    .color-blue .video-title {
-      background: #4da6ff;
-      color: #fff;
-    }
-
-    .color-green {
-      border-color: #5cd65c;
-    }
-    .color-green .video-title {
-      background: #5cd65c;
-      color: #fff;
-    }
-
-    /* 標題列 */
-    .video-title {
+    /* ===== 頂部標題列 ===== */
+    .topbar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      position: relative;
-      padding: 6px 0;
-      font-size: 15px;
-      font-weight: bold;
-      border-bottom: 1px solid rgba(0,0,0,0.2);
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--line);
     }
 
-    /* 標題列按鈕（右：切換、左：換網址） */
-    .title-toggle-btn,
-    .title-edit-btn {
-      position: absolute;
-      padding: 2px 6px;
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .brand h1 span { color: var(--gold); }
+    .brand small {
+      font-size: 13px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-variant-numeric: tabular-nums;
+    }
+    .countdown {
+      text-align: right;
+      line-height: 1.2;
+    }
+    .countdown .label {
       font-size: 11px;
-      line-height: 1.4;
-      background: rgba(0,0,0,0.35);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.6);
-      border-radius: 3px;
-      cursor: pointer;
+      color: var(--muted);
+      letter-spacing: 1px;
     }
-    .title-toggle-btn { right: 8px; }
-    .title-edit-btn   { left: 8px; }
+    .countdown .value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .clock {
+      text-align: right;
+      line-height: 1.2;
+      padding-left: 22px;
+      border-left: 1px solid var(--line);
+    }
+    .clock .date { font-size: 11px; color: var(--muted); }
+    .clock .time { font-size: 20px; font-weight: 700; }
 
-    .video-wrapper {
+    /* ===== 版面 ===== */
+    .grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+    }
+    .span-2 { grid-column: span 2; }
+
+    /* ===== 影像面板 ===== */
+    .tile {
+      --accent: var(--blue);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+    }
+    .tile::before {             /* 頂端色條 */
+      content: "";
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      z-index: 2;
+    }
+    .tile.red   { --accent: var(--red); }
+    .tile.blue  { --accent: var(--blue); }
+    .tile.green { --accent: var(--green); }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px 8px;
+      border-bottom: 1px solid var(--line);
+    }
+    .tile-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .tile-name::before {
+      content: "";
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .live {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+      background: rgba(255,59,59,0.18);
+      border: 1px solid rgba(255,59,59,0.6);
+      border-radius: 4px;
+    }
+    .live::before {
+      content: "";
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #ff3b3b;
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50%      { opacity: 0.25; }
+    }
+
+    .tools {
+      margin-left: auto;
+      display: flex;
+      gap: 6px;
+      opacity: 0.35;
+      transition: opacity 0.2s;
+    }
+    .tile:hover .tools { opacity: 1; }
+
+    .btn {
+      padding: 4px 10px;
+      font-size: 12px;
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(255,255,255,0.06);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .btn:hover {
+      background: rgba(255,255,255,0.12);
+      border-color: var(--accent);
+    }
+
+    .screen {
       position: relative;
       flex: 1;
-      width: 100%;
+      min-height: 0;
       background: #000;
     }
-
-    /* YouTube 影片：填滿格子 */
-    .video-wrapper iframe {
+    .screen iframe,
+    .screen img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       border: none;
     }
-
-    /* 圖片：完整顯示，不裁切 */
-    .video-wrapper img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+    .screen img {
       object-fit: contain;
-      object-position: center;
       background: #000;
     }
 
-    /* 換網址的輸入列（蓋在影片上方） */
+    /* 下方合併格：無標題列 */
+    .tile.bare::before { display: none; }
+
+    /* 全螢幕時 */
+    .tile:fullscreen { border-radius: 0; border: none; }
+
+    /* ===== 換網址輸入列 ===== */
     .id-editor {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
+      top: 0; left: 0; right: 0;
       z-index: 10;
       display: flex;
-      gap: 6px;
-      padding: 8px;
-      background: rgba(0,0,0,0.85);
+      gap: 8px;
+      padding: 10px;
+      background: rgba(10,12,16,0.92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(4px);
     }
     .id-editor input {
       flex: 1;
       min-width: 0;
-      padding: 6px 8px;
+      padding: 8px 10px;
       font-size: 14px;
-      border: 1px solid #666;
-      border-radius: 4px;
-      background: #222;
+      font-family: inherit;
+      color: var(--text);
+      background: #1b1f27;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      outline: none;
+    }
+    .id-editor input:focus { border-color: var(--accent); }
+    .id-editor .ok {
+      background: var(--accent);
+      border-color: var(--accent);
       color: #fff;
-    }
-    .id-editor button {
-      padding: 6px 12px;
-      font-size: 14px;
-      border: none;
-      border-radius: 4px;
-      cursor: pointer;
-    }
-    .id-editor .ok     { background: #4da6ff; color: #fff; }
-    .id-editor .cancel { background: #444;    color: #fff; }
-
-    .hidden {
-      display: none !important;
+      font-weight: 700;
     }
 
-    /* 合併 3、4 格 */
-    .span-2 {
-      grid-column: span 2;
-    }
-
-    /* 下方合併格：完全無框 */
-    .no-frame {
-      border: none;
-      border-radius: 0;
-    }
+    .hidden { display: none !important; }
   </style>
 </head>
 
 <body>
 
-<div class="grid">
+<header class="topbar">
+  <div class="brand">
+    <h1>夢時代<span>跨年</span></h1>
+    <small>即時影像監看</small>
+  </div>
+  <div class="status">
+    <div class="countdown">
+      <div class="label" id="cdLabel">距離 2027 跨年</div>
+      <div class="value" id="cdValue">--</div>
+    </div>
+    <div class="clock">
+      <div class="date" id="date">--</div>
+      <div class="time" id="time">--:--:--</div>
+    </div>
+  </div>
+</header>
+
+<main class="grid">
 
   <!-- 第 1 格 -->
-  <div class="video-block color-red">
-    <div class="video-title">
-      <button class="title-edit-btn" onclick="openEditor('yt1')">換網址</button>
-      中華、時代路口
+  <section class="tile red">
+    <div class="tile-head">
+      <div class="tile-name">中華、時代路口</div>
+      <span class="live" id="live1">LIVE</span>
+      <div class="tools">
+        <button class="btn" onclick="openEditor('yt1')">換網址</button>
+        <button class="btn" onclick="enlarge(this)">放大</button>
+      </div>
     </div>
-    <div class="video-wrapper">
+    <div class="screen">
       <iframe
         id="yt1"
         data-default-id="a_ND0000s"
-        allow="autoplay; encrypted-media; picture-in-picture"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen>
       </iframe>
     </div>
-  </div>
+  </section>
 
   <!-- 第 2 格（可切換） -->
-  <div class="video-block color-blue">
-    <div class="video-title">
-      <button class="title-edit-btn" onclick="openEditor('yt2')">換網址</button>
-      中山、凱旋路口
-      <button class="title-toggle-btn" onclick="toggleView()">切換</button>
+  <section class="tile blue">
+    <div class="tile-head">
+      <div class="tile-name">中山、凱旋路口</div>
+      <span class="live" id="live2">LIVE</span>
+      <div class="tools">
+        <button class="btn" onclick="openEditor('yt2')">換網址</button>
+        <button class="btn" onclick="toggleView()">切換</button>
+        <button class="btn" onclick="enlarge(this)">放大</button>
+      </div>
     </div>
-
-    <div class="video-wrapper">
+    <div class="screen">
       <iframe
         id="yt2"
         data-default-id="d2VztIAnLaY"
-        allow="autoplay; encrypted-media; picture-in-picture"
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
         allowfullscreen>
       </iframe>
-
-      <img
-        id="img2"
-        src="no.png"
-        alt="Drone View"
-        class="hidden">
+      <img id="img2" src="no.png" alt="Drone View" class="hidden">
     </div>
-  </div>
+  </section>
 
   <!-- 下方合併格 -->
-  <div class="video-block span-2 no-frame">
-    <div class="video-wrapper">
+  <section class="tile bare span-2">
+    <div class="screen">
       <img src="drone.png" alt="Drone View">
     </div>
-  </div>
+  </section>
 
-</div>
+</main>
 
 <script>
+  /* ===== 時鐘與跨年倒數 ===== */
+  const TARGET = new Date('2027-01-01T00:00:00+08:00');
+  const pad = n => String(n).padStart(2, '0');
+  const WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+
+  function tick() {
+    const now = new Date();
+    document.getElementById('date').textContent =
+      `${now.getFullYear()}/${pad(now.getMonth() + 1)}/${pad(now.getDate())}（${WEEK[now.getDay()]}）`;
+    document.getElementById('time').textContent =
+      `${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+
+    let s = Math.floor((TARGET - now) / 1000);
+    const cd = document.getElementById('cdValue');
+    if (s <= 0) {
+      document.getElementById('cdLabel').textContent = 'HAPPY NEW YEAR';
+      cd.textContent = '2027 新年快樂';
+      return;
+    }
+    const d = Math.floor(s / 86400); s %= 86400;
+    const h = Math.floor(s / 3600);  s %= 3600;
+    const m = Math.floor(s / 60);    s %= 60;
+    cd.textContent = (d > 0 ? `${d} 天 ` : '') + `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+  tick();
+  setInterval(tick, 1000);
+
+
   /* ===== 直播網址：可在網頁上更換，並記在瀏覽器裡 ===== */
 
-  // 從使用者貼上的內容抓出 YouTube 影片 ID
   // 支援：純 ID、watch?v=…、youtu.be/…、/live/…、/embed/…、/shorts/…、Studio 的 /video/…
   function parseYouTubeId(text) {
     text = text.trim();
@@ -245,16 +380,16 @@
   }
 
   function openEditor(iframeId) {
-    const wrapper = document.getElementById(iframeId).parentElement;
-    if (wrapper.querySelector('.id-editor')) return; // 已經開著
+    const screen = document.getElementById(iframeId).parentElement;
+    if (screen.querySelector('.id-editor')) return;
 
     const box = document.createElement('div');
     box.className = 'id-editor';
     box.innerHTML =
       '<input type="text" placeholder="貼上直播網址或影片 ID">' +
-      '<button class="ok">確定</button>' +
-      '<button class="cancel">取消</button>';
-    wrapper.appendChild(box);
+      '<button class="btn ok">確定</button>' +
+      '<button class="btn">取消</button>';
+    screen.appendChild(box);
 
     const input = box.querySelector('input');
     input.value = getSavedId(iframeId);
@@ -274,15 +409,35 @@
     };
 
     box.querySelector('.ok').onclick = confirm;
-    box.querySelector('.cancel').onclick = close;
+    box.querySelectorAll('.btn')[1].onclick = close;
     input.addEventListener('keydown', e => {
       if (e.key === 'Enter') confirm();
       if (e.key === 'Escape') close();
     });
   }
 
-  // 開啟網頁時，載入上次存的網址
   ['yt1', 'yt2'].forEach(id => setVideo(id, getSavedId(id)));
+
+
+  /* ===== 放大（單格全螢幕） ===== */
+  function enlarge(btn) {
+    const tile = btn.closest('.tile');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else tile.requestFullscreen();
+  }
+  // 雙擊標題列也能放大 / 縮回
+  document.querySelectorAll('.tile-head').forEach(h =>
+    h.addEventListener('dblclick', e => {
+      if (e.target.closest('.btn')) return;
+      enlarge(h);
+    })
+  );
+  document.addEventListener('fullscreenchange', () => {
+    document.querySelectorAll('.tile .btn').forEach(b => {
+      if (b.textContent === '放大' || b.textContent === '縮回')
+        b.textContent = b.closest('.tile') === document.fullscreenElement ? '縮回' : '放大';
+    });
+  });
 
 
   /* ===== 第 2 格：影片／圖片切換 ===== */
@@ -291,14 +446,17 @@
   function toggleView() {
     const iframe = document.getElementById('yt2');
     const img = document.getElementById('img2');
+    const live = document.getElementById('live2');
 
     if (showingVideo) {
       iframe.classList.add('hidden');
       img.classList.remove('hidden');
+      live.classList.add('hidden');
       iframe.src = iframe.src; // 停止 YouTube 播放
     } else {
       img.classList.add('hidden');
       iframe.classList.remove('hidden');
+      live.classList.remove('hidden');
     }
 
     showingVideo = !showingVideo;
