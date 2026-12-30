@@ -457,6 +457,27 @@
     /* 全螢幕時 */
     .tile:fullscreen { border-radius: 0; border: none; }
 
+    /* ===== 平板：上排壓扁，空間留給影片 ===== */
+    @media (min-width: 700px) and (min-height: 600px) and (max-aspect-ratio: 3/2),
+           (min-width: 700px) and (min-height: 600px) and (pointer: coarse) {
+      .grid {
+        height: 100dvh;
+        grid-template-rows: minmax(0, max(240px, min(22vw, 32%))) minmax(0, 1fr);
+      }
+      .countdown .days { font-size: 20px; }
+      .countdown .time { font-size: 38px; }
+    }
+    /* 平板直拿：兩個影片上下排，畫面更大 */
+    @media (min-width: 700px) and (min-height: 600px) and (orientation: portrait) {
+      .grid {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 260px minmax(0, 1fr) minmax(0, 1fr);
+      }
+      .band { grid-column: auto; }
+      .countdown .days { font-size: 20px; }
+      .countdown .time { font-size: 38px; }
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
